@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Panel - ShopZone</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header>
+    <h1>Admin Dashboard - ShopZone</h1>
+  </header>
+
+  <main>
+    <section class="form-section">
+      <h2>Add New Product</h2>
+      <form id="product-form">
+        <input type="text" id="product-name" placeholder="Product Name" required />
+        <input type="number" id="product-price" placeholder="Product Price (₹)" required />
+        <input type="text" id="product-image" placeholder="Image Path (e.g. images/tshirt.jpg)" required />
+        <button type="submit">Add Product</button>
+      </form>
+    </section>
+
+    <section class="list-section">
+      <h2>Product List</h2>
+      <ul id="product-list"></ul>
+    </section>
+  </main>
+
+  <script>
+  const form = document.getElementById("product-form");
+  const productList = document.getElementById("product-list");
+
+  let products = JSON.parse(localStorage.getItem("products")) || [];
+
+  // Render saved products on page load
+  products.forEach(product => renderProduct(product));
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const name = document.getElementById("product-name").value;
+    const price = document.getElementById("product-price").value;
+    const image = document.getElementById("product-image").value;
+
+    const product = { name, price, image };
+    products.push(product);
+    localStorage.setItem("products", JSON.stringify(products));
+
+    renderProduct(product);
+    form.reset();
+  });
+
+  function renderProduct(product) {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <img src="${product.image}" alt="${product.name}" class="product-img" />
+      <div class="info">
+        <strong>${product.name}</strong><br/>
+        ₹${product.price}
+      </div>
+      <button onclick="this.parentElement.remove(); removeProduct('${product.name}')">Delete</button>
+    `;
+    productList.appendChild(li);
+  }
+
+  function removeProduct(name) {
+    products = products.filter(p => p.name !== name);
+    localStorage.setItem("products", JSON.stringify(products));
+  }
+</script>
+<script>
+  const sessionUser = JSON.parse(localStorage.getItem("currentUser"));
+
+  if (!sessionUser || sessionUser.role !== "admin") {
+    alert("Unauthorized access!");
+    window.location.href = "login.html";
+  }
+</script>
+<button onclick="logout()" style="float:right; background:red; color:white; padding:5px 10px; border:none; border-radius:5px;">Logout</button>
+<script>
+  function logout() {
+    localStorage.removeItem("currentUser");
+    window.location.href = "login.html";
+  }
+</script>
+
+
+</body>
+</html>

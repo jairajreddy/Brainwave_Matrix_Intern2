@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - ShopZone</title>
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <div class="auth-box">
+    <h2>Login</h2>
+    <input type="text" id="login-username" placeholder="Username" required />
+    <input type="password" id="login-password" placeholder="Password" required />
+    <button onclick="login()">Login</button>
+    <p>Don't have an account? <a href="signup.html">Sign up here</a></p>
+    <p id="login-msg" style="color: red;"></p>
+  </div>
+
+  <script>
+    function login() {
+      const username = document.getElementById("login-username").value.trim();
+      const password = document.getElementById("login-password").value.trim();
+      const msg = document.getElementById("login-msg");
+
+      if (!username || !password) {
+        msg.textContent = "Please enter both username and password.";
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+
+      const user = users.find(u => u.username === username && u.password === password);
+
+      if (!user) {
+        msg.textContent = "Invalid credentials. Please try again.";
+        return;
+      }
+
+      // Save session
+      localStorage.setItem("currentUser", JSON.stringify(user));
+
+      // Redirect based on role
+      if (user.role === "admin") {
+        window.location.href = "admin.html";
+      } else if (user.role === "user") {
+        window.location.href = "user.html";
+      }
+    }
+  </script>
+</body>
+</html>

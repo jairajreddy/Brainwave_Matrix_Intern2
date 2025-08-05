@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up - ShopZone</title>
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <div class="auth-box">
+    <h2>Create Account</h2>
+    <input type="text" id="signup-username" placeholder="Username" required />
+    <input type="password" id="signup-password" placeholder="Password" required />
+    <select id="signup-role">
+      <option value="user">User</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button onclick="signup()">Sign Up</button>
+    <p>Already have an account? <a href="login.html">Login here</a></p>
+    <p id="signup-msg" style="color: green;"></p>
+  </div>
+
+  <script>
+    function signup() {
+      const username = document.getElementById("signup-username").value;
+      const password = document.getElementById("signup-password").value;
+      const role = document.getElementById("signup-role").value;
+      const msg = document.getElementById("signup-msg");
+
+      if (!username || !password) {
+        msg.style.color = 'red';
+        msg.textContent = "Please fill all fields.";
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+      if (users.find(u => u.username === username)) {
+        msg.style.color = 'red';
+        msg.textContent = "Username already exists!";
+        return;
+      }
+
+      users.push({ username, password, role });
+      localStorage.setItem("users", JSON.stringify(users));
+      msg.style.color = 'green';
+      msg.textContent = "Account created! Redirecting to login...";
+      setTimeout(() => window.location.href = "login.html", 2000);
+    }
+  </script>
+</body>
+</html>
